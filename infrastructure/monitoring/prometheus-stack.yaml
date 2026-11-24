@@ -24,19 +24,65 @@ spec:
           enabled: true
           serviceMonitor:
             insecureSkipVerify: true
+        prometheus:
+          prometheusSpec:
+            retention: 15d
+            retentionSize: 8GB
+            probeSelector:
+              matchLabels:
+                app.kubernetes.io/part-of: gitops-cluster-lab
+            storageSpec:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: lab-local
+                  accessModes: [ReadWriteOnce]
+                  resources:
+                    requests:
+                      storage: 10Gi
+        alertmanager:
+          alertmanagerSpec:
+            alertmanagerConfigSelector:
+              matchLabels:
+                app.kubernetes.io/part-of: gitops-cluster-lab
+            storage:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: lab-local
+                  accessModes: [ReadWriteOnce]
+                  resources:
+                    requests:
+                      storage: 1Gi
         grafana:
           admin:
             existingSecret: grafana-admin
             userKey: admin-user
             passwordKey: admin-password
+          persistence:
+            enabled: true
+            storageClassName: lab-local
+            size: 2Gi
+          deploymentStrategy:
+            type: Recreate
+          grafana.ini:
+            server:
+              root_url: https://grafana.example.test/
+            security:
+              cookie_secure: true
           ingress:
             enabled: true
             ingressClassName: traefik
+            annotations:
+              cert-manager.io/cluster-issuer: lab-ca
+              traefik.ingress.kubernetes.io/router.entrypoints: websecure
             hosts:
               - grafana.example.test
             paths:
               - /
             pathType: Prefix
+            tls:
+              - secretName: grafana-tls
+                hosts:
+                  - grafana.example.test
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
@@ -46,4 +92,4 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-      - ServerSideApply=true  # <-- THIS IS THE MAGIC FIX
+      - ServerSideApply=true

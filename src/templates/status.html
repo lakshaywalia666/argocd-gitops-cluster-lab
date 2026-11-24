@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitOps Cluster Lab · Service status</title>
+  <style>
+    :root { color-scheme: dark; font: 16px Inter, system-ui, sans-serif; }
+    body { margin: 0; background: #0d1421; color: #f0f4fa; }
+    main { max-width: 64rem; margin: 0 auto; padding: 3rem 1.25rem; }
+    h1 { margin: 0 0 .4rem; font-size: clamp(1.75rem, 5vw, 2.75rem); }
+    p { color: #b7c3d4; }
+    .table { margin-block: 2rem; overflow-x: auto; border: 1px solid #304158; border-radius: .65rem; }
+    table { width: 100%; border-collapse: collapse; background: #121c2b; }
+    th, td { padding: .9rem 1rem; text-align: left; border-bottom: 1px solid #304158; }
+    tr:last-child td { border-bottom: 0; }
+    td { overflow-wrap: anywhere; }
+    th { background: #19263a; color: #d4e1f2; white-space: nowrap; }
+    .up { color: #79e3aa; }
+    .down { color: #ff9b99; }
+    .unknown { color: #f1cc75; }
+    footer { font-size: .875rem; color: #b7c3d4; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Service status</h1>
+    <p>GitOps Cluster Lab</p>
+    {% if rows %}
+    <div class="table">
+      <table aria-label="Monitored services">
+        <thead><tr><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">Probe time</th><th scope="col">24h uptime</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+          <tr><td>{{ row.target }}</td><td class="{{ row.status|lower }}">{{ row.status }}</td><td>{{ row.latency }}</td><td>{{ row.uptime }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>{{ message }}</p>
+    {% endif %}
+    <footer>Served by {{ host }}</footer>
+  </main>
+</body>
+</html>

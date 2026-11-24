@@ -1,28 +1,18 @@
 # GitOps Cluster Lab
 
-A learning lab combining a Flask reference workload, Nginx Kubernetes manifests, a MetalLB pool example and an Argo CD monitoring application.
-
-## Status
-
-The Python workload is verified in a fresh local Docker build. Kubernetes, MetalLB, Argo CD and monitoring deployment are reference configuration and were not provisioned in this review. No live cluster or high-availability claim is made.
+A GitOps lab for running a private service status page on a Kubernetes server. GitHub Actions verifies and publishes the Flask image, Argo CD deploys the image by digest, and Prometheus and Grafana track service uptime and latency.
 
 ## Run the reference workload
 
-`docker build -t gitops-reference src`
+```sh
+docker build -t gitops-reference:local src
+docker run --rm -p 127.0.0.1:8080:8080 gitops-reference:local
+```
 
-`docker run --rm -p 127.0.0.1:8080:8080 gitops-reference`
+Open [localhost:8080](http://localhost:8080/). The standalone preview displays the status page and hostname. The full lab connects it to Prometheus and requires a login over HTTPS.
 
-Open http://localhost:8080/. The container hostname identifies only this disposable local workload.
+## Run the full lab
 
-## Cluster references
-
-- `apps/`: sample Python/Nginx workloads and MetalLB configuration
-- `infrastructure/monitoring/`: Argo CD application for kube-prometheus-stack
-
-Replace the reserved documentation address pool and `.example.test` hosts with values for your own lab before applying. Create the `grafana-admin` Kubernetes Secret securely with `admin-user` and `admin-password` keys; no Grafana password is stored in source. Build and configure your own workload image reference before cluster deployment. A public Git repository does not require a GitHub token for anonymous reads.
-
-Old cluster screenshots and password-bearing setup instructions were removed from history.
-
-![Running local reference workload](docs/reference-workload.jpg)
+Follow the [local server deployment guide](docs/local-server.md) for GitOps releases, private HTTPS, and monitoring. Use the [recovery guide](docs/recovery.md) to configure off-host backups and verify a restore.
 
 By [Lakshay Walia](https://lakshaywalia.com).

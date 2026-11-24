@@ -34,3 +34,8 @@
 **/uploads
 **/*.log
 **/*.sql.gz
+
+# The lab StorageClass is source configuration.
+!/infrastructure/storage/
+/infrastructure/storage/*
+!/infrastructure/storage/k3s-local.yaml

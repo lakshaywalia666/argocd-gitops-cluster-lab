@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-uptime-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  service-uptime.json: |
+    {
+      "uid": "lab-service-uptime",
+      "title": "Lab service uptime",
+      "schemaVersion": 38,
+      "refresh": "30s",
+      "time": {"from": "now-6h", "to": "now"},
+      "panels": [
+        {
+          "id": 1, "title": "Endpoint availability", "type": "timeseries",
+          "gridPos": {"x": 0, "y": 0, "w": 24, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"min": 0, "max": 1}},
+          "targets": [{"refId": "A", "legendFormat": "{{instance}}", "expr": "probe_success{job=\"lab-endpoints\"} or on(instance) (up{job=\"lab-endpoints\"} * 0)"}]
+        },
+        {
+          "id": 2, "title": "Probe response time", "type": "timeseries",
+          "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "s", "min": 0}},
+          "targets": [{"refId": "A", "legendFormat": "{{instance}}", "expr": "probe_duration_seconds{job=\"lab-endpoints\"}"}]
+        },
+        {
+          "id": 3, "title": "24-hour uptime", "type": "timeseries",
+          "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}},
+          "targets": [{"refId": "A", "legendFormat": "{{instance}}", "expr": "lab:probe_uptime24h:ratio{job=\"lab-endpoints\"}"}]
+        }
+      ]
+    }
