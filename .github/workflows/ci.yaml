@@ -1,0 +1,48 @@
+name: Verify and release the lab
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: kubectl kustomize deploy/release > /dev/null
+      - run: docker build -t gitops-reference:local src
+      - run: bash scripts/verify-image.sh gitops-reference:local
+
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    concurrency:
+      group: lab-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - run: kubectl kustomize deploy/release > /dev/null
+      - name: Build, verify, and publish the Flask image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tag="$image:$GITHUB_SHA"
+          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$tag" src
+          bash scripts/verify-image.sh "$tag"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$tag"
+          digest=$(docker buildx imagetools inspect "$tag" --format '{{json .Manifest}}' | jq -er '.digest')
+          python3 scripts/publish-release.py "$image@$digest" "$GITHUB_SHA"

@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../apps/python-api
+  - ../../apps/nginx
+images:
+  - name: gitops-reference
+    newName: ghcr.io/lakshaywalia666/argocd-gitops-cluster-lab
+    digest: sha256:305ba6ac2fd7219a74d90a1d3d20b939f6387a12cf6be52c9c570667cde425e3

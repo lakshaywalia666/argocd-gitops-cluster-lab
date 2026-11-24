@@ -1,0 +1,13 @@
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: lab-monitoring-daily
+  namespace: velero
+spec:
+  schedule: "CRON_TZ=Asia/Kolkata 0 2 * * *"
+  template:
+    includedNamespaces:
+      - monitoring
+    defaultVolumesToFsBackup: true
+    snapshotVolumes: false
+    ttl: 720h0m0s
